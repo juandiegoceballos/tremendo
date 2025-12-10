@@ -1,8 +1,548 @@
-<h2>MÓDULO 1</h2>
-<p>Este es el contenido del módulo 1.</p>
+<!DOCTYPE html>
+<html lang="es">
 
-<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 1 - Sistema de Membresías</title>
+
+    <!-- Bootstrap 4 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+    <!-- CSS Personalizado Tema Oscuro -->
+    <link rel="stylesheet" href="modulo1-dark.css">
+
+    <style>
+        .tabla-membresias {
+            background: var(--bg-dark-secondary);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        .tabla-membresias table {
+            color: var(--text-light);
+            width: 100%;
+        }
+
+        .tabla-membresias th {
+            color: var(--accent-success);
+            border-bottom: 2px solid var(--border-color);
+            padding: 12px;
+        }
+
+        .tabla-membresias td {
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px;
+        }
+
+        .badge-activa {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            padding: 5px 10px;
+            border-radius: 4px;
+            color: white;
+        }
+
+        .badge-vencida {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            padding: 5px 10px;
+            border-radius: 4px;
+            color: white;
+        }
+
+        .modal-custom {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-content-custom {
+            background: var(--bg-dark-secondary);
+            margin: 10% auto;
+            padding: 30px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            color: var(--text-light);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-modal {
+            color: var(--text-muted);
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-modal:hover {
+            color: var(--accent-primary);
+        }
+
+        .loading {
+            text-align: center;
+            color: var(--accent-success);
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>MÓDULO 1</h2>
+        <p class="text-center">Sistema de Gestión de Membresías</p>
+
+        <!-- Formulario 1: Selección de Usuario, Institución y Secretaría -->
+        <form id="formularioModulo1" class="form-container">
+            <h3 class="text-center">Registro de Información</h3>
+
+            <div class="mb-3">
+                <label for="selectUsuario" class="form-label">Seleccione Usuario:</label>
+                <select id="selectUsuario" name="usuario" class="form-control" required>
+                    <option value="">Cargando...</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="selectInstitucion" class="form-label">Seleccione Institución Educativa:</label>
+                <select id="selectInstitucion" name="institucion" class="form-control" required>
+                    <option value="">Cargando...</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="selectSecretaria" class="form-label">Seleccione Secretaría de Educación:</label>
+                <select id="selectSecretaria" name="secretaria" class="form-control" required>
+                    <option value="">Cargando...</option>
+                </select>
+            </div>
+
+            <div class="text-center">
+                <button type="submit" class="btn btn-custom-success">
+                    Guardar Información
+                </button>
+            </div>
+        </form>
+
+        <!-- Formulario 2: Tipo de Membresía -->
+        <form id="formularioMembresia" class="form-container">
+            <h3 class="text-center">Seleccionar Membresía</h3>
+
+            <div class="mb-3">
+                <label for="selectMembresia" class="form-label">Seleccione Tipo de Membresía:</label>
+                <select id="selectMembresia" name="membresia" class="form-control" required>
+                    <option value="">-- Seleccione una membresía --</option>
+                    <option value="gratuita">Gratuita (30 días)</option>
+                    <option value="institucional">Institucional (180 días)</option>
+                    <option value="premium">Premium (365 días)</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="emailMembresia" class="form-label">Email de Contacto:</label>
+                <input type="email" id="emailMembresia" name="email" class="form-control"
+                    placeholder="correo@ejemplo.com" required>
+            </div>
+
+            <div class="text-center">
+                <button type="submit" class="btn btn-custom-primary">
+                    Confirmar Membresía
+                </button>
+            </div>
+        </form>
+
+        <!-- Formulario 3: Gestión de Membresías -->
+        <div class="form-container">
+            <h3 class="text-center">Gestión de Membresías</h3>
+
+            <div class="button-group">
+                <button type="button" id="btnRegistrarMembresia" class="btn btn-custom-warning">
+                    📝 Registrar Membresía
+                </button>
+
+                <button type="button" id="btnConsultarVigencia" class="btn btn-custom-info">
+                    🔍 Consultar Vigencia
+                </button>
+
+                <button type="button" id="btnVerTodasMembresias" class="btn btn-custom-danger">
+                    📋 Ver Todas las Membresías
+                </button>
+            </div>
+
+            <!-- Tabla de membresías -->
+            <div id="tablaMembresiasContainer" class="tabla-membresias" style="display: none;">
+                <h4 style="color: var(--accent-success); margin-bottom: 15px;">📋 Lista de Membresías</h4>
+                <table id="tablaMembresias">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Institución</th>
+                            <th>Tipo</th>
+                            <th>Fecha Inicio</th>
+                            <th>Fecha Vencimiento</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal personalizado -->
+    <div id="modalConsulta" class="modal-custom">
+        <div class="modal-content-custom">
+            <span class="close-modal" onclick="cerrarModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 4 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+
+    <script>
+        // ==================== CONFIGURACIÓN ====================
+
+        const API_URL = 'http://localhost:8080/api';
+        let seleccionActual = {};
+
+        // ==================== FUNCIONES DE API ====================
+
+        async function fetchAPI(endpoint, options = {}) {
+            try {
+                const response = await fetch(`${API_URL}${endpoint}`, {
+                    ...options,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('Error en la petición:', error);
+                mostrarNotificacion('❌ Error de conexión con el servidor', 'error');
+                throw error;
+            }
+        }
+
+        // ==================== CARGAR DATOS ====================
+
+        async function cargarUsuarios() {
+            const select = document.getElementById('selectUsuario');
+            select.innerHTML = '<option value="">Cargando...</option>';
+
+            try {
+                const usuarios = await fetchAPI('/usuarios');
+                select.innerHTML = '<option value="">-- Seleccione un usuario --</option>';
+
+                usuarios.forEach(usuario => {
+                    const option = document.createElement('option');
+                    option.value = usuario.id;
+                    option.textContent = `${usuario.nombre} (${usuario.documento})`;
+                    option.dataset.email = usuario.email;
+                    option.dataset.documento = usuario.documento;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                select.innerHTML = '<option value="">Error al cargar</option>';
+            }
+        }
+
+        async function cargarInstituciones() {
+            const select = document.getElementById('selectInstitucion');
+            select.innerHTML = '<option value="">Cargando...</option>';
+
+            try {
+                const instituciones = await fetchAPI('/instituciones');
+                select.innerHTML = '<option value="">-- Seleccione una institución --</option>';
+
+                instituciones.forEach(inst => {
+                    const option = document.createElement('option');
+                    option.value = inst.id;
+                    option.textContent = `${inst.nombre} - ${inst.ciudad}`;
+                    option.dataset.dane = inst.dane;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                select.innerHTML = '<option value="">Error al cargar</option>';
+            }
+        }
+
+        async function cargarSecretarias() {
+            const select = document.getElementById('selectSecretaria');
+            select.innerHTML = '<option value="">Cargando...</option>';
+
+            try {
+                const secretarias = await fetchAPI('/secretarias');
+                select.innerHTML = '<option value="">-- Seleccione una secretaría --</option>';
+
+                secretarias.forEach(sec => {
+                    const option = document.createElement('option');
+                    option.value = sec.id;
+                    option.textContent = `${sec.nombre}`;
+                    option.dataset.departamento = sec.departamento;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                select.innerHTML = '<option value="">Error al cargar</option>';
+            }
+        }
+
+        // ==================== FUNCIONES DE MEMBRESÍA ====================
+
+        function calcularFechaVencimiento(tipo) {
+            const hoy = new Date();
+            let dias = 0;
+
+            switch (tipo) {
+                case 'gratuita': dias = 30; break;
+                case 'institucional': dias = 180; break;
+                case 'premium': dias = 365; break;
+            }
+
+            hoy.setDate(hoy.getDate() + dias);
+            return hoy.toISOString();
+        }
+
+        function formatearFecha(fecha) {
+            const f = new Date(fecha);
+            return f.toLocaleDateString('es-CO');
+        }
+
+        function verificarVigencia(fechaVencimiento) {
+            const hoy = new Date();
+            const venc = new Date(fechaVencimiento);
+            return venc > hoy;
+        }
+
+        // ==================== EVENTOS DE FORMULARIOS ====================
+
+        document.getElementById('formularioModulo1').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const usuarioId = document.getElementById('selectUsuario').value;
+            const institucionId = document.getElementById('selectInstitucion').value;
+            const secretariaId = document.getElementById('selectSecretaria').value;
+
+            const usuarioSelect = document.getElementById('selectUsuario');
+            const institucionSelect = document.getElementById('selectInstitucion');
+            const secretariaSelect = document.getElementById('selectSecretaria');
+
+            seleccionActual = {
+                usuario_id: usuarioId,
+                usuario_nombre: usuarioSelect.options[usuarioSelect.selectedIndex].text,
+                institucion_id: institucionId,
+                institucion_nombre: institucionSelect.options[institucionSelect.selectedIndex].text,
+                secretaria_id: secretariaId,
+                secretaria_nombre: secretariaSelect.options[secretariaSelect.selectedIndex].text
+            };
+
+            mostrarNotificacion('✅ Información guardada correctamente', 'success');
+        });
+
+        document.getElementById('formularioMembresia').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!seleccionActual.usuario_id) {
+                mostrarNotificacion('⚠️ Primero debe completar el formulario de información', 'warning');
+                return;
+            }
+
+            const tipoMembresia = document.getElementById('selectMembresia').value;
+            const email = document.getElementById('emailMembresia').value;
+
+            const membresia = {
+                usuario_id: seleccionActual.usuario_id,
+                institucion_id: seleccionActual.institucion_id,
+                secretaria_id: seleccionActual.secretaria_id,
+                tipo: tipoMembresia,
+                email: email,
+                fecha_vencimiento: calcularFechaVencimiento(tipoMembresia)
+            };
+
+            try {
+                await fetchAPI('/membresias', {
+                    method: 'POST',
+                    body: JSON.stringify(membresia)
+                });
+
+                document.getElementById('formularioMembresia').reset();
+                mostrarNotificacion('🎉 ¡Membresía registrada exitosamente en la base de datos!', 'success');
+            } catch (error) {
+                mostrarNotificacion('❌ Error al registrar la membresía', 'error');
+            }
+        });
+
+        // ==================== BOTONES DE GESTIÓN ====================
+
+        document.getElementById('btnRegistrarMembresia').addEventListener('click', () => {
+            document.getElementById('formularioModulo1').scrollIntoView({ behavior: 'smooth' });
+            mostrarNotificacion('📝 Complete los formularios para registrar una membresía', 'info');
+        });
+
+        document.getElementById('btnConsultarVigencia').addEventListener('click', async () => {
+            if (!seleccionActual.usuario_id) {
+                mostrarNotificacion('⚠️ Primero debe seleccionar un usuario', 'warning');
+                return;
+            }
+
+            try {
+                const membresias = await fetchAPI(`/membresias/usuario/${seleccionActual.usuario_id}`);
+
+                if (membresias.length === 0) {
+                    mostrarModal('❌ Sin Membresía', `
+                        <p>El usuario <strong>${seleccionActual.usuario_nombre}</strong> no tiene membresías registradas.</p>
+                    `);
+                    return;
+                }
+
+                const ultimaMembresia = membresias[0];
+                const vigente = verificarVigencia(ultimaMembresia.fecha_vencimiento);
+                const diasRestantes = Math.ceil((new Date(ultimaMembresia.fecha_vencimiento) - new Date()) / (1000 * 60 * 60 * 24));
+
+                let contenido = `
+                    <h4 style="color: var(--accent-success);">📋 Información de Membresía</h4>
+                    <p><strong>Usuario:</strong> ${ultimaMembresia.usuario_nombre}</p>
+                    <p><strong>Institución:</strong> ${ultimaMembresia.institucion_nombre}</p>
+                    <p><strong>Tipo:</strong> ${ultimaMembresia.tipo.toUpperCase()}</p>
+                    <p><strong>Email:</strong> ${ultimaMembresia.email}</p>
+                    <p><strong>Fecha Inicio:</strong> ${formatearFecha(ultimaMembresia.fecha_inicio)}</p>
+                    <p><strong>Fecha Vencimiento:</strong> ${formatearFecha(ultimaMembresia.fecha_vencimiento)}</p>
+                    <p><strong>Estado:</strong> <span class="${vigente ? 'badge-activa' : 'badge-vencida'}">${vigente ? '✅ ACTIVA' : '❌ VENCIDA'}</span></p>
+                `;
+
+                if (vigente) {
+                    contenido += `<p><strong>Días restantes:</strong> ${diasRestantes} días</p>`;
+                }
+
+                mostrarModal('Consulta de Vigencia', contenido);
+            } catch (error) {
+                mostrarNotificacion('❌ Error al consultar la vigencia', 'error');
+            }
+        });
+
+        document.getElementById('btnVerTodasMembresias').addEventListener('click', async () => {
+            const container = document.getElementById('tablaMembresiasContainer');
+            const tbody = document.querySelector('#tablaMembresias tbody');
+
+            try {
+                const membresias = await fetchAPI('/membresias');
+
+                if (membresias.length === 0) {
+                    mostrarNotificacion('ℹ️ No hay membresías registradas en la base de datos', 'info');
+                    return;
+                }
+
+                tbody.innerHTML = '';
+
+                membresias.forEach(membresia => {
+                    const vigente = verificarVigencia(membresia.fecha_vencimiento);
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${membresia.usuario_nombre}</td>
+                        <td>${membresia.institucion_nombre}</td>
+                        <td>${membresia.tipo.toUpperCase()}</td>
+                        <td>${formatearFecha(membresia.fecha_inicio)}</td>
+                        <td>${formatearFecha(membresia.fecha_vencimiento)}</td>
+                        <td><span class="${vigente ? 'badge-activa' : 'badge-vencida'}">${vigente ? 'ACTIVA' : 'VENCIDA'}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-custom-danger" onclick="eliminarMembresia(${membresia.id})">Eliminar</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                container.style.display = 'block';
+                container.scrollIntoView({ behavior: 'smooth' });
+            } catch (error) {
+                mostrarNotificacion('❌ Error al cargar las membresías', 'error');
+            }
+        });
+
+        // ==================== FUNCIONES AUXILIARES ====================
+
+        function mostrarNotificacion(mensaje, tipo) {
+            alert(mensaje);
+        }
+
+        function mostrarModal(titulo, contenido) {
+            const modal = document.getElementById('modalConsulta');
+            const modalBody = document.getElementById('modalBody');
+
+            modalBody.innerHTML = `<h3 style="color: var(--accent-success);">${titulo}</h3>${contenido}`;
+            modal.style.display = 'block';
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalConsulta').style.display = 'none';
+        }
+
+        async function eliminarMembresia(id) {
+            if (confirm('¿Está seguro de eliminar esta membresía de la base de datos?')) {
+                try {
+                    await fetchAPI(`/membresias/${id}`, {
+                        method: 'DELETE'
+                    });
+
+                    mostrarNotificacion('🗑️ Membresía eliminada de la base de datos', 'success');
+                    document.getElementById('btnVerTodasMembresias').click();
+                } catch (error) {
+                    mostrarNotificacion('❌ Error al eliminar la membresía', 'error');
+                }
+            }
+        }
+
+        // Cerrar modal al hacer clic fuera de él
+        window.onclick = function (event) {
+            const modal = document.getElementById('modalConsulta');
+            if (event.target == modal) {
+                cerrarModal();
+            }
+        }
+
+        // ==================== INICIALIZACIÓN ====================
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            console.log('🚀 Iniciando aplicación...');
+            console.log('📡 API URL:', API_URL);
+
+            await Promise.all([
+                cargarUsuarios(),
+                cargarInstituciones(),
+                cargarSecretarias()
+            ]);
+
+            console.log('✅ Datos cargados desde la base de datos');
+        });
+    </script>
+</body>
+
+</html>
